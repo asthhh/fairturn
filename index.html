@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fair Turn: what your turn in a savings circle is worth</title>
+<meta name="description" content="See the hidden price of each turn in a savings circle, even it out, and tell a circle from a pyramid.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='9' fill='%238c1d4f'/><g fill='%23f4b63f' stroke='%23a86f00'><circle cx='16' cy='4.5' r='3.5'/><circle cx='26' cy='11' r='3.5'/><circle cx='26' cy='22' r='3.5'/><circle cx='16' cy='27.5' r='3.5'/><circle cx='6' cy='22' r='3.5'/><circle cx='6' cy='11' r='3.5'/></g></svg>">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+  <div class="top"><span class="logo">Fair Turn</span><nav class="lang" aria-label="Language"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ru" lang="ru">Русский</button><button type="button" data-lang="kk" lang="kk">Қазақша</button></nav></div>
+  <h1 data-t="claim"></h1><p data-t="intro"></p>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tabCircle" aria-controls="circle" data-t="tCircle"></button><button type="button" role="tab" id="tabCheck" aria-controls="check" data-t="tCheck"></button></div>
+</header>
+<main>
+  <div id="circle" role="tabpanel" aria-labelledby="tabCircle">
+    <div class="grid">
+      <form class="setup" id="setup" autocomplete="off">
+        <h2 data-t="setup"></h2>
+        <label><span data-t="pay"></span><input id="pay" inputmode="numeric"></label>
+        <div class="two"><label><span data-t="every"></span><select id="period"><option value="month" data-t="month"></option><option value="week" data-t="week"></option></select></label>
+        <label><span data-t="cur"></span><select id="cur"><option>₸</option><option>$</option><option>€</option><option>₺</option><option>₹</option><option>₽</option></select></label></div>
+        <div><span class="lab" data-t="names"></span><ol id="people"></ol><button type="button" id="add" data-t="add"></button></div>
+        <label><span data-t="rate"></span><select id="rate"><option value="9.2" data-t="rInfl"></option><option value="15.75" data-t="rBase"></option><option value="own" data-t="rOwn"></option></select></label>
+        <label id="ownBox" hidden><span data-t="own"></span><input id="own" inputmode="decimal" value="10"></label>
+        <p class="note"><span data-t="rNote"></span> <a href="https://nationalbank.kz/ru/news/press-relizy/20925">nationalbank.kz</a></p>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+      <div>
+        <div class="stage"><svg id="table" viewBox="0 0 520 470" role="group"></svg><div><div id="say" aria-live="polite"></div><p id="gap"></p></div></div>
+        <fieldset class="modes"><legend data-t="how"></legend><div>
+          <label><input type="radio" name="mode" value="equal" checked><b data-t="mEqual"></b><small data-t="dEqual"></small></label>
+          <label><input type="radio" name="mode" value="fair"><b data-t="mFair"></b><small data-t="dFair"></small></label>
+          <label><input type="radio" name="mode" value="two"><b data-t="mTwo"></b><small data-t="dTwo"></small></label>
+        </div></fieldset>
+        <section class="worth"><h2 data-t="worth"></h2><div class="scroll"><table id="turns"></table></div></section>
+      </div>
+    </div>
+    <section class="band risk"><div><h2 data-t="risk"></h2><p class="big" id="riskSay"></p></div><div><p id="deposit"></p><p data-t="trust"></p></div></section>
+    <section class="band"><h2 data-t="paper"></h2><p data-t="paperNote"></p><div class="row"><label><span data-t="start"></span><input type="date" id="start"></label><button type="button" class="main" id="print" data-t="print"></button><button type="button" id="copy" data-t="copy"></button></div></section>
+  </div>
+  <div id="check" role="tabpanel" aria-labelledby="tabCheck" hidden>
+    <div class="offer">
+      <form class="setup" id="offer" autocomplete="off">
+        <h2 data-t="cHead"></h2><p data-t="cIntro"></p>
+        <label><span data-t="cPay"></span><input id="oPay" inputmode="numeric"></label>
+        <label><span data-t="cTimes"></span><input id="oTimes" inputmode="numeric"></label>
+        <label><span data-t="cGet"></span><input id="oGet" inputmode="numeric"></label>
+        <label><span data-t="cBring"></span><input id="oBring" inputmode="numeric"></label>
+        <button type="button" id="game" data-t="cGame"></button><button type="button" id="real" data-t="cReal"></button>
+      </form>
+      <div><div id="verdict" aria-live="polite"></div><p class="note" id="gameNote"><span data-t="gameNote"></span> <a href="https://fergana.agency/news/115189/" data-t="source"></a></p><p class="note" data-t="lawful"></p></div>
+    </div>
+  </div>
+</main>
+<footer data-t="foot"></footer>
+<div id="sheet"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
