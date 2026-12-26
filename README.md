@@ -13,6 +13,10 @@ Open `index.html` through any web server. No build step, no account, no server c
 - *Pay by turn.* Early turns pay a little more, late turns a little less: from 51,700 down to 48,400. The pot stays at 500,000 and every turn ends level.
 - *Two circles, the second reversed.* Equal payments, and the gap falls from about 31,700 to about 2,200.
 
+**If the guess about inflation is wrong.** Pay by turn is set for 9.2%. If prices rise at 18% instead, the largest loss is about 13,400 tenge. With equal payments it would be about 28,300. If prices rise much slower than expected, equal payments are the fairer choice.
+
+**Reminders.** One button saves all payment dates as a calendar file (`.ics`), with a reminder the day before.
+
 It also shows the hole left if someone takes the pot and stops paying, the deposit that would cover it, and prints an agreement with dates to sign.
 
 **Circle or pyramid?** In early 2020 Kazakhstan's regulator [warned about a WhatsApp game](https://fergana.agency/news/115189/) called "Kotel" or "Black Kassa": pay 14,300 tenge, bring two people, leave with 114,000. It borrowed the name of an honest custom. The check uses one rule: money paid out can only come from money paid in. One winner needs the payments of 8 players, so at most 12 in 100 can be paid.

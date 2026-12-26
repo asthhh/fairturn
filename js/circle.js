@@ -24,6 +24,9 @@ export function roundTo(exact, total, unit) {
   return low.map(x => x * unit);
 }
 
+// The payments were set for one rate, but prices rise at another: the largest loss of any seat.
+export const worstLoss = (pays, i) => Math.max(0, ...gains(pays, i).map(g => -g));
+
 // Same payments for two circles in a row, the second in reverse order.
 export function reversedGains(n, pay, i) {
   const A = annuity(i, 2 * n); return Array.from({ length: n }, (_, k) => n * pay * (disc(i, k + 1) + disc(i, 2 * n - k)) - pay * A);

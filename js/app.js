@@ -1,4 +1,5 @@
 import * as C from './circle.js';
+import { calendar, payDates } from './calendar.js';
 import { WORDS } from './words.js';
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NAMES = { en: ['Aigerim', 'Daniyar', 'Saule', 'Timur', 'Madina', 'Arman', 'Zhanna', 'Ruslan', 'Aliya', 'Marat'], ru: ['Айгерим', 'Данияр', 'Сауле', 'Тимур', 'Мадина', 'Арман', 'Жанна', 'Руслан', 'Алия', 'Марат'], kk: ['Айгерім', 'Данияр', 'Сәуле', 'Тимур', 'Мәдина', 'Арман', 'Жанна', 'Руслан', 'Әлия', 'Марат'] };
@@ -17,7 +18,7 @@ function solve() {
   const period = $('period').value, i = C.perPeriod(r / 100, period), m = mode(), u = unit(pay);
   let pays = Array(n).fill(pay);
   if (m === 'fair') { const f = u === .01 ? 100 : 1; pays = C.fairPays(n, pay * f, i, u * f).map(x => x / f); }
-  return { pay, n, i, m, u, period, pays, pot: n * pay, g: m === 'two' ? C.reversedGains(n, pay, i) : C.gains(pays, i) };
+  return { pay, n, r, i, m, u, period, pays, pot: n * pay, g: m === 'two' ? C.reversedGains(n, pay, i) : C.gains(pays, i) };
 }
 function draw() {
   const w = W(); $('ownBox').hidden = $('rate').value !== 'own';
@@ -37,6 +38,8 @@ function draw() {
   const first = m === 'fair' ? w.fairSays(p, when, money(pays[sel]), money(pot)) : w.seatSays(p, when, money(total));
   $('say').innerHTML = `<p>${esc(first)}</p><p><strong class="${lvl(v) ? '' : v > 0 ? 'pos' : 'neg'}">${esc(lvl(v) ? w.level : v > 0 ? w.better(money(v)) : w.worse(money(v)))}</strong></p>`;
   const d = Math.max(...g) - Math.min(...g); $('gap').textContent = d <= 2 * tol ? w.gapNone : m === 'two' ? w.gapTwo(money(d)) : w.gap(money(d));
+  // what if the rate was guessed wrong?
+  const r2 = Math.round(st.r * 2), i2 = C.perPeriod(r2 / 100, period); $('wrong').hidden = m !== 'fair' || !(st.r > 0); if (!$('wrong').hidden) $('wrong').textContent = w.wrong(r2, money(C.worstLoss(pays, i2)), money(C.worstLoss(Array(n).fill(st.pay), i2)));
   // the list
   const big = Math.max(...C.gains(Array(n).fill(st.pay), st.i).map(Math.abs)) || 1;
   $('turns').innerHTML = `<thead><tr><th>${w.hTurn}</th><th>${w.hName}</th><th class="r">${w.hPays}</th><th></th><th class="r">${w.hWorth}</th><th class="r">${w.hOwes}</th></tr></thead><tbody>` + people.map((q, k) => { const x = Math.min(50, 50 * Math.abs(g[k]) / big), z = lvl(g[k]); return `<tr class="${k === sel ? 'sel' : ''}"><td>${k + 1}</td><td>${esc(q)}</td><td class="r">${money(pays[k])}</td><td style="width:28%"><span class="bar"><i class="${g[k] > 0 ? 'w' : 'l'}" style="width:${z ? 0 : x}%;${g[k] > 0 ? '' : `left:${50 - (z ? 0 : x)}%`}"></i></span></td><td class="r ${z ? '' : g[k] > 0 ? 'pos' : 'neg'}">${z ? '0' : signed(g[k])}</td><td class="r">${money(C.stopAfterPot(pays, k + 1).hole)}</td></tr>`; }).join('') + '</tbody>';
@@ -63,6 +66,11 @@ $('print').addEventListener('click', () => {
   if (!st) return; const w = W(), D = dates(); const rows = (o, add) => o.map((k, j) => `<tr><td>${add + j + 1}</td><td>${D2[add + j]}</td><td>${esc(people[k])}</td><td class="r">${money(st.pays[k])}</td><td></td></tr>`).join('');
   let D2 = D; const fwd = people.map((_, k) => k); if (st.m === 'two') { const keep = people; people = [...people, ...people]; D2 = dates(); people = keep; }
   $('sheet').innerHTML = `<h1>${w.aTitle}</h1><p>${esc(w.aLine(st.n, money(st.pot), w[st.period]))}</p><table><thead><tr><th>${w.hTurn}</th><th>${w.aDate}</th><th>${w.aGets}</th><th class="r">${w.hPays}</th><th>${w.aSign}</th></tr></thead><tbody>${rows(fwd, 0)}${st.m === 'two' ? rows([...fwd].reverse(), st.n) : ''}</tbody></table><ol>${w.aRules.map(r => `<li>${r}</li>`).join('')}<li>${w.aDeposit(money(st.deposit))}</li></ol><p>${w.aFoot}</p>`; print();
+});
+$('remind').addEventListener('click', () => {
+  const first = $('start').value.split('-').map(Number); if (!st || !first[0]) return; const w = W(), order = people.map((_, k) => k), turns = st.m === 'two' ? [...order, ...[...order].reverse()] : order;
+  const note = w.remindNote(people.map((p, k) => `${p} ${money(st.pays[k])}`).join(', ')), D = payDates(first, turns.length, st.period);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([calendar(turns.map((k, j) => ({ date: D[j], title: w.remindTitle(people[k], money(st.pot)), note })))], { type: 'text/calendar' })); a.download = 'savings-circle.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $('setup').addEventListener('input', e => { if (e.target.dataset.n !== undefined) people[+e.target.dataset.n] = e.target.value; draw(); });
 $('setup').addEventListener('submit', e => e.preventDefault()); $('offer').addEventListener('submit', e => e.preventDefault()); $('offer').addEventListener('input', check);
